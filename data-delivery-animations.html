@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Delivery Options</title>
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: #F9FAFB;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 24px;
+    gap: 48px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.3px;
+  }
+
+  /* ── 2×2 grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  /* ── Card wrapper ── */
+  .card {
+    background: #fff;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 24px 28px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    width: 420px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    align-self: flex-start;
+  }
+
+  .card-caption {
+    font-size: 12px;
+    color: #6B7280;
+    align-self: flex-start;
+  }
+
+  /* ─────────────────────────────────────────────
+     SHARED CSS KEYFRAMES
+  ───────────────────────────────────────────── */
+
+  /* Generic row glow (inactive → blue) */
+  @keyframes glowBlue {
+    0%   { fill: #E5E7EB; }
+    30%  { fill: #3B82F6; filter: drop-shadow(0 0 4px #3B82F6); }
+    70%  { fill: #3B82F6; }
+    100% { fill: #E5E7EB; }
+  }
+
+  /* Generic row glow (inactive → green) */
+  @keyframes glowGreen {
+    0%   { fill: #E5E7EB; }
+    30%  { fill: #10B981; filter: drop-shadow(0 0 4px #10B981); }
+    70%  { fill: #10B981; }
+    100% { fill: #E5E7EB; }
+  }
+
+  /* Fly right (source → delivery) */
+  @keyframes flyRight {
+    0%   { opacity: 0; transform: translateX(0); }
+    20%  { opacity: 1; transform: translateX(0); }
+    55%  { opacity: 1; transform: translateX(148px); }
+    80%  { opacity: 1; transform: translateX(148px); }
+    100% { opacity: 0; transform: translateX(148px); }
+  }
+
+  /* Delivery row fill in */
+  @keyframes fillBlue {
+    0%   { opacity: 0; }
+    50%  { opacity: 0; }
+    65%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes fillGreen {
+    0%   { opacity: 0; }
+    50%  { opacity: 0; }
+    65%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* Arrow pulse */
+  @keyframes arrowPulse {
+    0%,100% { opacity: 0.4; }
+    50%      { opacity: 1; }
+  }
+
+  /* Badge pop */
+  @keyframes badgePop {
+    0%   { opacity: 0; transform: scale(0.4); }
+    25%  { opacity: 1; transform: scale(1.2); }
+    40%  { transform: scale(1); }
+    70%  { opacity: 1; }
+    100% { opacity: 0; transform: scale(0.4); }
+  }
+</style>
+</head>
+<body>
+
+<h1>Data Delivery Options</h1>
+
+<div class="grid">
+
+  <!-- ══════════════════════════════════════════
+       CARD 1 — Everything
+  ═══════════════════════════════════════════ -->
+  <div class="card">
+    <span class="card-title">Everything</span>
+
+    <!--
+      SVG layout: 360×200
+      Source table: x=10, Delivery box: x=230
+      Arrow: x=175
+    -->
+    <svg width="360" height="200" viewBox="0 0 360 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        /* All 10 source rows glow blue in sequence then together */
+        .e-src-row { fill: #E5E7EB; }
+
+        /* stagger rows 0–9, animation total = 2s */
+        .e-s0  { animation: glowBlue 2s cubic-bezier(.4,0,.2,1) 0s    infinite; }
+        .e-s1  { animation: glowBlue 2s cubic-bezier(.4,0,.2,1) 0.05s infinite; }
+        .e-s2  { animation: glowBlue 2s cubic-bezier(.4,0,.2,1) 0.10s infinite; }
+        .e-s3  { animation: glowBlue 2s cubic-bezier(.4,0,.2,1) 0.15s infinite; }
+        .e-s4  { animation: glowBlue 2s cubic-bezier(.4,0,.2,1) 0.20s infinite; }
+        .e-s5  { animation: glowBlue 2s cubic-bezier(.4,0,.2,1) 0.25s infinite; }
+        .e-s6  { animation: glowBlue 2s cubic-bezier(.4,0,.2,1) 0.30s infinite; }
+        .e-s7  { animation: glowBlue 2s cubic-bezier(.4,0,.2,1) 0.35s infinite; }
+        .e-s8  { animation: glowBlue 2s cubic-bezier(.4,0,.2,1) 0.40s infinite; }
+        .e-s9  { animation: glowBlue 2s cubic-bezier(.4,0,.2,1) 0.45s infinite; }
+
+        /* Flying rows (clone of source, moves right) */
+        .e-fly { animation: flyRight 2s cubic-bezier(.4,0,.2,1) infinite; }
+
+        /* Delivery fill rows */
+        .e-d0,.e-d1,.e-d2,.e-d3,.e-d4,
+        .e-d5,.e-d6,.e-d7,.e-d8,.e-d9 { animation: fillBlue 2s cubic-bezier(.4,0,.2,1) infinite; }
+
+        .e-arrow { animation: arrowPulse 2s cubic-bezier(.4,0,.2,1) infinite; }
+      </style>
+
+      <!-- Source label -->
+      <text x="10" y="13" font-family="Inter,sans-serif" font-size="10" fill="#6B7280">Your dataset</text>
+
+      <!-- Source table bg -->
+      <rect x="10" y="18" width="140" height="174" rx="6" fill="#F3F4F6" stroke="#E5E7EB"/>
+
+      <!-- Source rows (10 rows, y spacing ~15px, starting y=26) -->
+      <rect class="e-src-row e-s0" x="18" y="26"  width="124" height="10" rx="3"/>
+      <rect class="e-src-row e-s1" x="18" y="42"  width="124" height="10" rx="3"/>
+      <rect class="e-src-row e-s2" x="18" y="58"  width="124" height="10" rx="3"/>
+      <rect class="e-src-row e-s3" x="18" y="74"  width="124" height="10" rx="3"/>
+      <rect class="e-src-row e-s4" x="18" y="90"  width="124" height="10" rx="3"/>
+      <rect class="e-src-row e-s5" x="18" y="106" width="124" height="10" rx="3"/>
+      <rect class="e-src-row e-s6" x="18" y="122" width="124" height="10" rx="3"/>
+      <rect class="e-src-row e-s7" x="18" y="138" width="124" height="10" rx="3"/>
+      <rect class="e-src-row e-s8" x="18" y="154" width="124" height="10" rx="3"/>
+      <rect class="e-src-row e-s9" x="18" y="170" width="124" height="10" rx="3"/>
+
+      <!-- Arrow -->
+      <g class="e-arrow">
+        <line x1="165" y1="105" x2="218" y2="105" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
+        <polyline points="212,99 220,105 212,111" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Delivery box label -->
+      <text x="228" y="13" font-family="Inter,sans-serif" font-size="10" fill="#6B7280">Your delivery</text>
+
+      <!-- Delivery box -->
+      <rect x="228" y="18" width="120" height="174" rx="6" fill="#EFF6FF" stroke="#D1D5DB" stroke-dasharray="5,3"/>
+
+      <!-- Delivery fill rows (blue) -->
+      <rect class="e-d0" x="236" y="26"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="e-d1" x="236" y="42"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="e-d2" x="236" y="58"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="e-d3" x="236" y="74"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="e-d4" x="236" y="90"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="e-d5" x="236" y="106" width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="e-d6" x="236" y="122" width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="e-d7" x="236" y="138" width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="e-d8" x="236" y="154" width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="e-d9" x="236" y="170" width="104" height="10" rx="3" fill="#3B82F6"/>
+    </svg>
+
+    <span class="card-caption">100% of records delivered</span>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       CARD 2 — Recently Updated
+  ═══════════════════════════════════════════ -->
+  <div class="card">
+    <span class="card-title">Recently updated</span>
+
+    <svg width="360" height="200" viewBox="0 0 360 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        /* rows 0-6 pulse blue, rows 7-9 stay gray */
+        .ru-src-gray { fill: #E5E7EB; }
+
+        .ru-s0 { animation: glowBlue 2.5s cubic-bezier(.4,0,.2,1) 0s    infinite; }
+        .ru-s1 { animation: glowBlue 2.5s cubic-bezier(.4,0,.2,1) 0.06s infinite; }
+        .ru-s2 { animation: glowBlue 2.5s cubic-bezier(.4,0,.2,1) 0.12s infinite; }
+        .ru-s3 { animation: glowBlue 2.5s cubic-bezier(.4,0,.2,1) 0.18s infinite; }
+        .ru-s4 { animation: glowBlue 2.5s cubic-bezier(.4,0,.2,1) 0.24s infinite; }
+        .ru-s5 { animation: glowBlue 2.5s cubic-bezier(.4,0,.2,1) 0.30s infinite; }
+        .ru-s6 { animation: glowBlue 2.5s cubic-bezier(.4,0,.2,1) 0.36s infinite; }
+
+        .ru-fly { animation: flyRight 2.5s cubic-bezier(.4,0,.2,1) infinite; }
+
+        .ru-d0,.ru-d1,.ru-d2,.ru-d3,.ru-d4,
+        .ru-d5,.ru-d6 { animation: fillBlue 2.5s cubic-bezier(.4,0,.2,1) infinite; }
+
+        .ru-arrow { animation: arrowPulse 2.5s cubic-bezier(.4,0,.2,1) infinite; }
+
+        /* Refresh icon badge */
+        @keyframes refreshSpin {
+          0%   { opacity:0; transform-origin:50% 50%; transform:rotate(-90deg) scale(0.5); }
+          20%  { opacity:1; transform:rotate(0deg) scale(1); }
+          70%  { opacity:1; transform:rotate(180deg) scale(1); }
+          100% { opacity:0; transform:rotate(180deg) scale(0.5); }
+        }
+        .ru-badge { animation: refreshSpin 2.5s cubic-bezier(.4,0,.2,1) infinite; }
+      </style>
+
+      <text x="10" y="13" font-family="Inter,sans-serif" font-size="10" fill="#6B7280">Your dataset</text>
+      <rect x="10" y="18" width="140" height="174" rx="6" fill="#F3F4F6" stroke="#E5E7EB"/>
+
+      <!-- Updated rows 0-6 -->
+      <rect class="ru-s0" x="18" y="26"  width="124" height="10" rx="3"/>
+      <rect class="ru-s1" x="18" y="42"  width="124" height="10" rx="3"/>
+      <rect class="ru-s2" x="18" y="58"  width="124" height="10" rx="3"/>
+      <rect class="ru-s3" x="18" y="74"  width="124" height="10" rx="3"/>
+      <rect class="ru-s4" x="18" y="90"  width="124" height="10" rx="3"/>
+      <rect class="ru-s5" x="18" y="106" width="124" height="10" rx="3"/>
+      <rect class="ru-s6" x="18" y="122" width="124" height="10" rx="3"/>
+      <!-- Unchanged rows 7-9 -->
+      <rect class="ru-src-gray" x="18" y="138" width="124" height="10" rx="3"/>
+      <rect class="ru-src-gray" x="18" y="154" width="124" height="10" rx="3"/>
+      <rect class="ru-src-gray" x="18" y="170" width="124" height="10" rx="3"/>
+
+      <!-- Refresh badge on row 0 -->
+      <g class="ru-badge" transform="translate(134,26)">
+        <circle r="5" cx="5" cy="5" fill="#3B82F6"/>
+        <path d="M5,2 A3,3 0 1,1 2,5" stroke="white" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <polyline points="2,3.5 2,5 3.5,5" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- Arrow -->
+      <g class="ru-arrow">
+        <line x1="165" y1="85" x2="218" y2="85" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
+        <polyline points="212,79 220,85 212,91" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <text x="228" y="13" font-family="Inter,sans-serif" font-size="10" fill="#6B7280">Your delivery</text>
+      <rect x="228" y="18" width="120" height="174" rx="6" fill="#EFF6FF" stroke="#D1D5DB" stroke-dasharray="5,3"/>
+
+      <!-- 7 blue delivery rows -->
+      <rect class="ru-d0" x="236" y="26"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="ru-d1" x="236" y="42"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="ru-d2" x="236" y="58"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="ru-d3" x="236" y="74"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="ru-d4" x="236" y="90"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="ru-d5" x="236" y="106" width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="ru-d6" x="236" y="122" width="104" height="10" rx="3" fill="#3B82F6"/>
+      <!-- 3 empty slots (ghost) -->
+      <rect x="236" y="138" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="154" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="170" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+    </svg>
+
+    <span class="card-caption">~70% of records delivered</span>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       CARD 3 — New records only
+  ═══════════════════════════════════════════ -->
+  <div class="card">
+    <span class="card-title">New records only</span>
+
+    <svg width="360" height="200" viewBox="0 0 360 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .nr-src-gray { fill: #E5E7EB; }
+
+        /* rows 0–1 glow green */
+        .nr-s0 { animation: glowGreen 2s cubic-bezier(.4,0,.2,1) 0s    infinite; }
+        .nr-s1 { animation: glowGreen 2s cubic-bezier(.4,0,.2,1) 0.08s infinite; }
+
+        .nr-d0,.nr-d1 { animation: fillGreen 2s cubic-bezier(.4,0,.2,1) infinite; }
+        .nr-arrow { animation: arrowPulse 2s cubic-bezier(.4,0,.2,1) infinite; }
+
+        /* "+" badge */
+        @keyframes plusPop {
+          0%   { opacity:0; transform:scale(0.3); }
+          20%  { opacity:1; transform:scale(1.1); }
+          35%  { transform:scale(1); }
+          70%  { opacity:1; }
+          100% { opacity:0; transform:scale(0.3); }
+        }
+        .nr-badge { animation: plusPop 2s cubic-bezier(.4,0,.2,1) infinite; }
+      </style>
+
+      <text x="10" y="13" font-family="Inter,sans-serif" font-size="10" fill="#6B7280">Your dataset</text>
+      <rect x="10" y="18" width="140" height="174" rx="6" fill="#F3F4F6" stroke="#E5E7EB"/>
+
+      <!-- New rows 0-1 -->
+      <rect class="nr-s0" x="18" y="26"  width="124" height="10" rx="3"/>
+      <rect class="nr-s1" x="18" y="42"  width="124" height="10" rx="3"/>
+      <!-- Unchanged rows -->
+      <rect class="nr-src-gray" x="18" y="58"  width="124" height="10" rx="3"/>
+      <rect class="nr-src-gray" x="18" y="74"  width="124" height="10" rx="3"/>
+      <rect class="nr-src-gray" x="18" y="90"  width="124" height="10" rx="3"/>
+      <rect class="nr-src-gray" x="18" y="106" width="124" height="10" rx="3"/>
+      <rect class="nr-src-gray" x="18" y="122" width="124" height="10" rx="3"/>
+      <rect class="nr-src-gray" x="18" y="138" width="124" height="10" rx="3"/>
+      <rect class="nr-src-gray" x="18" y="154" width="124" height="10" rx="3"/>
+      <rect class="nr-src-gray" x="18" y="170" width="124" height="10" rx="3"/>
+
+      <!-- "+" badge on row 0 -->
+      <g class="nr-badge" transform="translate(134,26)">
+        <circle r="5" cx="5" cy="5" fill="#10B981"/>
+        <text x="5" y="9" text-anchor="middle" font-size="8" fill="white" font-weight="700">+</text>
+      </g>
+      <!-- "+" badge on row 1 -->
+      <g class="nr-badge" transform="translate(134,42)" style="animation-delay:0.08s">
+        <circle r="5" cx="5" cy="5" fill="#10B981"/>
+        <text x="5" y="9" text-anchor="middle" font-size="8" fill="white" font-weight="700">+</text>
+      </g>
+
+      <!-- Arrow -->
+      <g class="nr-arrow">
+        <line x1="165" y1="45" x2="218" y2="45" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
+        <polyline points="212,39 220,45 212,51" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <text x="228" y="13" font-family="Inter,sans-serif" font-size="10" fill="#6B7280">Your delivery</text>
+      <rect x="228" y="18" width="120" height="174" rx="6" fill="#ECFDF5" stroke="#D1D5DB" stroke-dasharray="5,3"/>
+
+      <!-- 2 green delivery rows -->
+      <rect class="nr-d0" x="236" y="26"  width="104" height="10" rx="3" fill="#10B981"/>
+      <rect class="nr-d1" x="236" y="42"  width="104" height="10" rx="3" fill="#10B981"/>
+      <!-- Empty slots -->
+      <rect x="236" y="58"  width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="74"  width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="90"  width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="106" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="122" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="138" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="154" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="170" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+    </svg>
+
+    <span class="card-caption">~20% of records delivered</span>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       CARD 4 — New + Changed
+  ═══════════════════════════════════════════ -->
+  <div class="card">
+    <span class="card-title">New + changed</span>
+
+    <svg width="360" height="200" viewBox="0 0 360 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .nc-src-gray { fill: #E5E7EB; }
+
+        /* rows 0-1 green (new), rows 2-4 blue (changed) */
+        .nc-sg0 { animation: glowGreen 3s cubic-bezier(.4,0,.2,1) 0s    infinite; }
+        .nc-sg1 { animation: glowGreen 3s cubic-bezier(.4,0,.2,1) 0.08s infinite; }
+        .nc-sb2 { animation: glowBlue  3s cubic-bezier(.4,0,.2,1) 0.16s infinite; }
+        .nc-sb3 { animation: glowBlue  3s cubic-bezier(.4,0,.2,1) 0.24s infinite; }
+        .nc-sb4 { animation: glowBlue  3s cubic-bezier(.4,0,.2,1) 0.32s infinite; }
+
+        /* delivery rows */
+        .nc-dg0,.nc-dg1       { animation: fillGreen 3s cubic-bezier(.4,0,.2,1) infinite; }
+        .nc-db2,.nc-db3,.nc-db4 { animation: fillBlue  3s cubic-bezier(.4,0,.2,1) infinite; }
+
+        .nc-arrow { animation: arrowPulse 3s cubic-bezier(.4,0,.2,1) infinite; }
+
+        /* "+" badge animation (reuse plusPop) */
+        .nc-plus  { animation: plusPop  3s cubic-bezier(.4,0,.2,1) infinite; }
+
+        /* pencil / changed icon */
+        @keyframes pencilPop {
+          0%   { opacity:0; transform:scale(0.4) rotate(-20deg); }
+          20%  { opacity:1; transform:scale(1) rotate(0deg); }
+          70%  { opacity:1; }
+          100% { opacity:0; transform:scale(0.4) rotate(-20deg); }
+        }
+        .nc-pencil { animation: pencilPop 3s cubic-bezier(.4,0,.2,1) infinite; }
+      </style>
+
+      <text x="10" y="13" font-family="Inter,sans-serif" font-size="10" fill="#6B7280">Your dataset</text>
+      <rect x="10" y="18" width="140" height="174" rx="6" fill="#F3F4F6" stroke="#E5E7EB"/>
+
+      <!-- New rows 0-1 (green) -->
+      <rect class="nc-sg0" x="18" y="26"  width="124" height="10" rx="3"/>
+      <rect class="nc-sg1" x="18" y="42"  width="124" height="10" rx="3"/>
+      <!-- Changed rows 2-4 (blue) -->
+      <rect class="nc-sb2" x="18" y="58"  width="124" height="10" rx="3"/>
+      <rect class="nc-sb3" x="18" y="74"  width="124" height="10" rx="3"/>
+      <rect class="nc-sb4" x="18" y="90"  width="124" height="10" rx="3"/>
+      <!-- Unchanged rows 5-9 -->
+      <rect class="nc-src-gray" x="18" y="106" width="124" height="10" rx="3"/>
+      <rect class="nc-src-gray" x="18" y="122" width="124" height="10" rx="3"/>
+      <rect class="nc-src-gray" x="18" y="138" width="124" height="10" rx="3"/>
+      <rect class="nc-src-gray" x="18" y="154" width="124" height="10" rx="3"/>
+      <rect class="nc-src-gray" x="18" y="170" width="124" height="10" rx="3"/>
+
+      <!-- "+" badges on rows 0-1 -->
+      <g class="nc-plus" transform="translate(134,26)">
+        <circle r="5" cx="5" cy="5" fill="#10B981"/>
+        <text x="5" y="9" text-anchor="middle" font-size="8" fill="white" font-weight="700">+</text>
+      </g>
+      <g class="nc-plus" transform="translate(134,42)" style="animation-delay:0.08s">
+        <circle r="5" cx="5" cy="5" fill="#10B981"/>
+        <text x="5" y="9" text-anchor="middle" font-size="8" fill="white" font-weight="700">+</text>
+      </g>
+
+      <!-- Pencil badges on changed rows 2-4 -->
+      <g class="nc-pencil" transform="translate(134,58)" style="animation-delay:0.16s">
+        <circle r="5" cx="5" cy="5" fill="#3B82F6"/>
+        <text x="5" y="9" text-anchor="middle" font-size="7" fill="white" font-weight="700">✎</text>
+      </g>
+      <g class="nc-pencil" transform="translate(134,74)" style="animation-delay:0.24s">
+        <circle r="5" cx="5" cy="5" fill="#3B82F6"/>
+        <text x="5" y="9" text-anchor="middle" font-size="7" fill="white" font-weight="700">✎</text>
+      </g>
+      <g class="nc-pencil" transform="translate(134,90)" style="animation-delay:0.32s">
+        <circle r="5" cx="5" cy="5" fill="#3B82F6"/>
+        <text x="5" y="9" text-anchor="middle" font-size="7" fill="white" font-weight="700">✎</text>
+      </g>
+
+      <!-- Arrow -->
+      <g class="nc-arrow">
+        <line x1="165" y1="68" x2="218" y2="68" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
+        <polyline points="212,62 220,68 212,74" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <text x="228" y="13" font-family="Inter,sans-serif" font-size="10" fill="#6B7280">Your delivery</text>
+      <rect x="228" y="18" width="120" height="174" rx="6" fill="#F0FDF4" stroke="#D1D5DB" stroke-dasharray="5,3"/>
+
+      <!-- 2 green + 3 blue delivery rows -->
+      <rect class="nc-dg0" x="236" y="26"  width="104" height="10" rx="3" fill="#10B981"/>
+      <rect class="nc-dg1" x="236" y="42"  width="104" height="10" rx="3" fill="#10B981"/>
+      <rect class="nc-db2" x="236" y="58"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="nc-db3" x="236" y="74"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <rect class="nc-db4" x="236" y="90"  width="104" height="10" rx="3" fill="#3B82F6"/>
+      <!-- Empty slots -->
+      <rect x="236" y="106" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="122" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="138" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="154" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+      <rect x="236" y="170" width="104" height="10" rx="3" fill="#E5E7EB" opacity="0.4"/>
+
+      <!-- Legend -->
+      <rect x="228" y="196" width="8" height="8" rx="2" fill="#10B981"/>
+      <text x="239" y="204" font-family="Inter,sans-serif" font-size="9" fill="#6B7280">New</text>
+      <rect x="270" y="196" width="8" height="8" rx="2" fill="#3B82F6"/>
+      <text x="281" y="204" font-family="Inter,sans-serif" font-size="9" fill="#6B7280">Changed</text>
+    </svg>
+
+    <span class="card-caption">~50% of records delivered</span>
+  </div>
+
+</div><!-- /grid -->
+
+</body>
+</html>
