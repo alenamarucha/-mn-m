@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Delivery Options</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: #F3F4F6;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 48px 24px 64px;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 740px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .page-header {
+    margin-bottom: 8px;
+  }
+  .page-header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 6px;
+  }
+  .page-header p {
+    font-size: 13.5px;
+    color: #6B7280;
+    line-height: 1.55;
+    max-width: 560px;
+  }
+
+  /* ── Option card ── */
+  .option {
+    background: #fff;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 22px 200px 1fr;
+    gap: 0 20px;
+    align-items: center;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .option:hover {
+    border-color: #93C5FD;
+    box-shadow: 0 1px 8px rgba(59,130,246,0.08);
+  }
+  .option:has(input:checked) {
+    border-color: #3B82F6;
+    background: #EFF6FF;
+  }
+
+  input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #3B82F6;
+    cursor: pointer;
+    align-self: center;
+  }
+
+  /* Illustration column */
+  .illus { display: flex; align-items: center; justify-content: center; }
+
+  /* Text column */
+  .body { display: flex; flex-direction: column; gap: 5px; }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .title { font-size: 14.5px; font-weight: 700; color: #111827; }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 20px;
+  }
+  .b-blue  { background: #DBEAFE; color: #1D4ED8; }
+  .b-sky   { background: #E0F2FE; color: #0369A1; }
+  .b-green { background: #DCFCE7; color: #15803D; }
+  .b-mixed { background: #FEF9C3; color: #92400E; }
+
+  .tagline { font-size: 13px; font-weight: 500; color: #374151; }
+  .desc    { font-size: 12px; color: #6B7280; line-height: 1.55; }
+  .example { font-size: 11.5px; color: #9CA3AF; font-style: italic; }
+
+  /* Coverage bar */
+  .cov {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .cov-track {
+    flex: 1;
+    max-width: 200px;
+    height: 5px;
+    background: #E5E7EB;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .cov-fill {
+    height: 100%;
+    border-radius: 99px;
+  }
+  .cov-label { font-size: 10.5px; color: #9CA3AF; }
+
+  /* ─────────────────────────────────────────
+     SHARED SVG ANIMATION KEYFRAMES
+  ───────────────────────────────────────── */
+
+  /* Row color transitions */
+  @keyframes toBlue {
+    0%,100% { fill: #E5E7EB; }
+    20%,65% { fill: #3B82F6; }
+  }
+  @keyframes toGreen {
+    0%,100% { fill: #E5E7EB; }
+    20%,65% { fill: #10B981; }
+  }
+  /* Delivery rows fade in when "received" */
+  @keyframes rcvFade {
+    0%,45%  { opacity: 0; }
+    58%,80% { opacity: 1; }
+    93%,100%{ opacity: 0; }
+  }
+  /* Arrow nudge */
+  @keyframes arrNudge {
+    0%,100% { transform: translateX(0); opacity: .5; }
+    50%     { transform: translateX(5px); opacity: 1; }
+  }
+  /* Badge pop */
+  @keyframes popIn {
+    0%      { opacity: 0; transform: scale(0); }
+    18%     { opacity: 1; transform: scale(1.15); }
+    30%     { transform: scale(1); }
+    70%     { opacity: 1; }
+    88%,100%{ opacity: 0; transform: scale(0); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-header">
+    <h1>Data delivery options</h1>
+    <p>Choose which records each delivery includes. The animations below show exactly what flows from your dataset into each delivery.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       1. FULL
+  ════════════════════════════════════════ -->
+  <label class="option">
+    <input type="radio" name="delivery" value="full" checked>
+
+    <div class="illus">
+      <!--
+        SVG: source table (left) → arrow → delivery box (right)
+        7 rows; all glow blue and fill delivery = 100%
+        Duration: 2s loop
+      -->
+      <svg width="200" height="112" viewBox="0 0 200 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <style>
+          /* source rows stagger 0–6 */
+          .f0{animation:toBlue 2s cubic-bezier(.4,0,.2,1) 0.00s infinite}
+          .f1{animation:toBlue 2s cubic-bezier(.4,0,.2,1) 0.06s infinite}
+          .f2{animation:toBlue 2s cubic-bezier(.4,0,.2,1) 0.12s infinite}
+          .f3{animation:toBlue 2s cubic-bezier(.4,0,.2,1) 0.18s infinite}
+          .f4{animation:toBlue 2s cubic-bezier(.4,0,.2,1) 0.24s infinite}
+          .f5{animation:toBlue 2s cubic-bezier(.4,0,.2,1) 0.30s infinite}
+          .f6{animation:toBlue 2s cubic-bezier(.4,0,.2,1) 0.36s infinite}
+          /* delivery rows */
+          .fd{animation:rcvFade 2s cubic-bezier(.4,0,.2,1) infinite}
+          /* arrow */
+          .fa{animation:arrNudge 2s cubic-bezier(.4,0,.2,1) infinite}
+        </style>
+
+        <!-- Source bg -->
+        <rect x="4" y="4" width="80" height="104" rx="6" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1.2"/>
+        <!-- Label -->
+        <text x="44" y="117" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9CA3AF">Dataset</text>
+
+        <!-- 7 source rows (y: 12,26,40,54,68,82,96) -->
+        <rect class="f0" x="10" y="12" width="68" height="9" rx="2.5"/>
+        <rect class="f1" x="10" y="26" width="68" height="9" rx="2.5"/>
+        <rect class="f2" x="10" y="40" width="68" height="9" rx="2.5"/>
+        <rect class="f3" x="10" y="54" width="68" height="9" rx="2.5"/>
+        <rect class="f4" x="10" y="68" width="68" height="9" rx="2.5"/>
+        <rect class="f5" x="10" y="82" width="68" height="9" rx="2.5"/>
+        <rect class="f6" x="10" y="96" width="68" height="9" rx="2.5"/>
+
+        <!-- Arrow -->
+        <g class="fa">
+          <line x1="90" y1="56" x2="112" y2="56" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
+          <polyline points="106,50 114,56 106,62" stroke="#3B82F6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Delivery box -->
+        <rect x="118" y="4" width="78" height="104" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="4.5,2.5"/>
+        <text x="157" y="117" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9CA3AF">Delivery</text>
+
+        <!-- 7 delivery rows (all blue) -->
+        <rect class="fd" x="124" y="12" width="66" height="9" rx="2.5" fill="#3B82F6"/>
+        <rect class="fd" x="124" y="26" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.06s"/>
+        <rect class="fd" x="124" y="40" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.12s"/>
+        <rect class="fd" x="124" y="54" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.18s"/>
+        <rect class="fd" x="124" y="68" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.24s"/>
+        <rect class="fd" x="124" y="82" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.30s"/>
+        <rect class="fd" x="124" y="96" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.36s"/>
+      </svg>
+    </div>
+
+    <div class="body">
+      <div class="top">
+        <span class="title">Full</span>
+        <span class="badge b-blue">All 100k records</span>
+      </div>
+      <p class="tagline">Every matching record, every single delivery</p>
+      <p class="desc">
+        Delivers the complete set of records that match your filter — regardless of whether they were refreshed this cycle or not. Nothing is ever skipped.
+      </p>
+      <p class="example">Example: 100k rows match your filter → you always get all 100k</p>
+      <div class="cov">
+        <div class="cov-track">
+          <div class="cov-fill" style="width:100%;background:#3B82F6"></div>
+        </div>
+        <span class="cov-label">100% of dataset</span>
+      </div>
+    </div>
+  </label>
+
+
+  <!-- ═══════════════════════════════════════
+       2. LATEST DATA
+  ════════════════════════════════════════ -->
+  <label class="option">
+    <input type="radio" name="delivery" value="latest">
+
+    <div class="illus">
+      <!--
+        5 of 7 rows are "refreshed this cycle" (turn blue + refresh badge).
+        Rows 6-7 stay gray (stale). Only 5 fill delivery.
+        Duration: 2.5s loop
+      -->
+      <svg width="200" height="112" viewBox="0 0 200 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <style>
+          .l0{animation:toBlue 2.5s cubic-bezier(.4,0,.2,1) 0.00s infinite}
+          .l1{animation:toBlue 2.5s cubic-bezier(.4,0,.2,1) 0.08s infinite}
+          .l2{animation:toBlue 2.5s cubic-bezier(.4,0,.2,1) 0.16s infinite}
+          .l3{animation:toBlue 2.5s cubic-bezier(.4,0,.2,1) 0.24s infinite}
+          .l4{animation:toBlue 2.5s cubic-bezier(.4,0,.2,1) 0.32s infinite}
+          .ld{animation:rcvFade 2.5s cubic-bezier(.4,0,.2,1) infinite}
+          .la{animation:arrNudge 2.5s cubic-bezier(.4,0,.2,1) infinite}
+          .lb{animation:popIn 2.5s cubic-bezier(.4,0,.2,1) infinite}
+        </style>
+
+        <rect x="4" y="4" width="80" height="104" rx="6" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1.2"/>
+        <text x="44" y="117" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9CA3AF">Dataset</text>
+
+        <!-- 5 refreshed rows -->
+        <rect class="l0" x="10" y="12" width="68" height="9" rx="2.5"/>
+        <rect class="l1" x="10" y="26" width="68" height="9" rx="2.5"/>
+        <rect class="l2" x="10" y="40" width="68" height="9" rx="2.5"/>
+        <rect class="l3" x="10" y="54" width="68" height="9" rx="2.5"/>
+        <rect class="l4" x="10" y="68" width="68" height="9" rx="2.5"/>
+        <!-- 2 stale rows (always gray) -->
+        <rect fill="#E5E7EB" x="10" y="82" width="68" height="9" rx="2.5"/>
+        <rect fill="#E5E7EB" x="10" y="96" width="68" height="9" rx="2.5"/>
+
+        <!-- "not refreshed" hint -->
+        <text x="44" y="94" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#D1D5DB">not refreshed</text>
+
+        <!-- Refresh badge on row 0 -->
+        <g class="lb" transform="translate(68,12)">
+          <circle r="5.5" cx="5" cy="4.5" fill="#3B82F6"/>
+          <!-- ↻ icon drawn manually -->
+          <path d="M5,2.3 A2.4,2.4 0 1,1 2.6,4.7" stroke="white" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+          <polyline points="2.6,3.2 2.6,4.7 4.1,4.7" stroke="white" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </g>
+
+        <!-- Arrow (points toward the refreshed cluster) -->
+        <g class="la">
+          <line x1="90" y1="43" x2="112" y2="43" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
+          <polyline points="106,37 114,43 106,49" stroke="#3B82F6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Delivery box -->
+        <rect x="118" y="4" width="78" height="104" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="4.5,2.5"/>
+        <text x="157" y="117" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9CA3AF">Delivery</text>
+
+        <!-- 5 filled rows -->
+        <rect class="ld" x="124" y="12" width="66" height="9" rx="2.5" fill="#3B82F6"/>
+        <rect class="ld" x="124" y="26" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.08s"/>
+        <rect class="ld" x="124" y="40" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.16s"/>
+        <rect class="ld" x="124" y="54" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.24s"/>
+        <rect class="ld" x="124" y="68" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.32s"/>
+        <!-- 2 empty slots -->
+        <rect x="124" y="82" width="66" height="9" rx="2.5" fill="#E5E7EB" opacity="0.35"/>
+        <rect x="124" y="96" width="66" height="9" rx="2.5" fill="#E5E7EB" opacity="0.35"/>
+      </svg>
+    </div>
+
+    <div class="body">
+      <div class="top">
+        <span class="title">Latest data</span>
+        <span class="badge b-sky">~70k records</span>
+      </div>
+      <p class="tagline">Only records that were freshly crawled this cycle</p>
+      <p class="desc">
+        Delivers the freshest version of records that were actually refreshed this cycle, plus any new ones. Records that weren't touched this cycle are skipped.
+      </p>
+      <p class="example">Example: 100k match, 70k refreshed this cycle → you get those 70k</p>
+      <div class="cov">
+        <div class="cov-track">
+          <div class="cov-fill" style="width:70%;background:#0EA5E9"></div>
+        </div>
+        <span class="cov-label">~70% of dataset</span>
+      </div>
+    </div>
+  </label>
+
+
+  <!-- ═══════════════════════════════════════
+       3. NEW
+  ════════════════════════════════════════ -->
+  <label class="option">
+    <input type="radio" name="delivery" value="new">
+
+    <div class="illus">
+      <!--
+        Rows 1-2 are brand-new (green + "+" badge).
+        Rows 3-7 are already-delivered (gray, labeled).
+        Only 2 green rows reach delivery.
+        Duration: 2s loop
+      -->
+      <svg width="200" height="112" viewBox="0 0 200 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <style>
+          .n0{animation:toGreen 2s cubic-bezier(.4,0,.2,1) 0.00s infinite}
+          .n1{animation:toGreen 2s cubic-bezier(.4,0,.2,1) 0.10s infinite}
+          .nd{animation:rcvFade 2s cubic-bezier(.4,0,.2,1) infinite}
+          .na{animation:arrNudge 2s cubic-bezier(.4,0,.2,1) infinite}
+          .np{animation:popIn 2s cubic-bezier(.4,0,.2,1) infinite}
+        </style>
+
+        <rect x="4" y="4" width="80" height="104" rx="6" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1.2"/>
+        <text x="44" y="117" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9CA3AF">Dataset</text>
+
+        <!-- 2 new rows (top) -->
+        <rect class="n0" x="10" y="12" width="68" height="9" rx="2.5"/>
+        <rect class="n1" x="10" y="26" width="68" height="9" rx="2.5"/>
+        <!-- 5 already-seen rows (always gray) -->
+        <rect fill="#E5E7EB" x="10" y="40" width="68" height="9" rx="2.5"/>
+        <rect fill="#E5E7EB" x="10" y="54" width="68" height="9" rx="2.5"/>
+        <rect fill="#E5E7EB" x="10" y="68" width="68" height="9" rx="2.5"/>
+        <rect fill="#E5E7EB" x="10" y="82" width="68" height="9" rx="2.5"/>
+        <rect fill="#E5E7EB" x="10" y="96" width="68" height="9" rx="2.5"/>
+
+        <!-- "already delivered" hint -->
+        <text x="44" y="64" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#D1D5DB">already delivered</text>
+
+        <!-- "+" badges -->
+        <g class="np" transform="translate(68,12)">
+          <circle r="5.5" cx="5" cy="4.5" fill="#10B981"/>
+          <text x="5" y="8.5" text-anchor="middle" font-size="8" fill="white" font-weight="700" font-family="Inter,sans-serif">+</text>
+        </g>
+        <g class="np" transform="translate(68,26)" style="animation-delay:.10s">
+          <circle r="5.5" cx="5" cy="4.5" fill="#10B981"/>
+          <text x="5" y="8.5" text-anchor="middle" font-size="8" fill="white" font-weight="700" font-family="Inter,sans-serif">+</text>
+        </g>
+
+        <!-- Arrow (green, aligned to new rows) -->
+        <g class="na">
+          <line x1="90" y1="22" x2="112" y2="22" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+          <polyline points="106,16 114,22 106,28" stroke="#10B981" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Delivery box (green tint) -->
+        <rect x="118" y="4" width="78" height="104" rx="6" fill="#F0FDF4" stroke="#6EE7B7" stroke-width="1.2" stroke-dasharray="4.5,2.5"/>
+        <text x="157" y="117" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9CA3AF">Delivery</text>
+
+        <!-- 2 green rows -->
+        <rect class="nd" x="124" y="12" width="66" height="9" rx="2.5" fill="#10B981"/>
+        <rect class="nd" x="124" y="26" width="66" height="9" rx="2.5" fill="#10B981" style="animation-delay:.10s"/>
+        <!-- 5 empty slots -->
+        <rect x="124" y="40" width="66" height="9" rx="2.5" fill="#E5E7EB" opacity="0.3"/>
+        <rect x="124" y="54" width="66" height="9" rx="2.5" fill="#E5E7EB" opacity="0.3"/>
+        <rect x="124" y="68" width="66" height="9" rx="2.5" fill="#E5E7EB" opacity="0.3"/>
+        <rect x="124" y="82" width="66" height="9" rx="2.5" fill="#E5E7EB" opacity="0.3"/>
+        <rect x="124" y="96" width="66" height="9" rx="2.5" fill="#E5E7EB" opacity="0.3"/>
+      </svg>
+    </div>
+
+    <div class="body">
+      <div class="top">
+        <span class="title">New</span>
+        <span class="badge b-green">~10k records</span>
+      </div>
+      <p class="tagline">Only records that never appeared in a previous delivery</p>
+      <p class="desc">
+        Zero duplicates. You receive records that are brand-new discoveries since your last snapshot. Records you've already seen are never resent.
+      </p>
+      <p class="example">Example: 70k refreshed, 10k are truly new → you get only those 10k</p>
+      <div class="cov">
+        <div class="cov-track">
+          <div class="cov-fill" style="width:10%;background:#10B981"></div>
+        </div>
+        <span class="cov-label">~10% of dataset</span>
+      </div>
+    </div>
+  </label>
+
+
+  <!-- ═══════════════════════════════════════
+       4. NEW AND CHANGED
+  ════════════════════════════════════════ -->
+  <label class="option">
+    <input type="radio" name="delivery" value="new-and-changed">
+
+    <div class="illus">
+      <!--
+        Rows 1-2: green "+" (new records)
+        Rows 3-5: blue "✎" (changed records)
+        Rows 6-7: gray (unchanged, skipped)
+        5 of 7 rows flow to delivery: 2 green + 3 blue
+        Duration: 3s loop
+      -->
+      <svg width="200" height="120" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <style>
+          .nc-g0{animation:toGreen 3s cubic-bezier(.4,0,.2,1) 0.00s infinite}
+          .nc-g1{animation:toGreen 3s cubic-bezier(.4,0,.2,1) 0.08s infinite}
+          .nc-b0{animation:toBlue  3s cubic-bezier(.4,0,.2,1) 0.18s infinite}
+          .nc-b1{animation:toBlue  3s cubic-bezier(.4,0,.2,1) 0.26s infinite}
+          .nc-b2{animation:toBlue  3s cubic-bezier(.4,0,.2,1) 0.34s infinite}
+          .nc-dg{animation:rcvFade 3s cubic-bezier(.4,0,.2,1) infinite}
+          .nc-db{animation:rcvFade 3s cubic-bezier(.4,0,.2,1) 0.18s infinite}
+          .nc-arr{animation:arrNudge 3s cubic-bezier(.4,0,.2,1) infinite}
+          .nc-pg{animation:popIn 3s cubic-bezier(.4,0,.2,1) infinite}
+          .nc-pb{animation:popIn 3s cubic-bezier(.4,0,.2,1) 0.18s infinite}
+        </style>
+
+        <rect x="4" y="4" width="80" height="104" rx="6" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1.2"/>
+        <text x="44" y="117" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9CA3AF">Dataset</text>
+
+        <!-- 2 new rows (green) -->
+        <rect class="nc-g0" x="10" y="12" width="68" height="9" rx="2.5"/>
+        <rect class="nc-g1" x="10" y="26" width="68" height="9" rx="2.5"/>
+        <!-- 3 changed rows (blue) -->
+        <rect class="nc-b0" x="10" y="40" width="68" height="9" rx="2.5"/>
+        <rect class="nc-b1" x="10" y="54" width="68" height="9" rx="2.5"/>
+        <rect class="nc-b2" x="10" y="68" width="68" height="9" rx="2.5"/>
+        <!-- 2 unchanged rows (gray) -->
+        <rect fill="#E5E7EB" x="10" y="82" width="68" height="9" rx="2.5"/>
+        <rect fill="#E5E7EB" x="10" y="96" width="68" height="9" rx="2.5"/>
+
+        <!-- "unchanged" hint -->
+        <text x="44" y="95" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#D1D5DB">unchanged</text>
+
+        <!-- "+" badges (new rows) -->
+        <g class="nc-pg" transform="translate(68,12)">
+          <circle r="5.5" cx="5" cy="4.5" fill="#10B981"/>
+          <text x="5" y="8.5" text-anchor="middle" font-size="8" fill="white" font-weight="700" font-family="Inter,sans-serif">+</text>
+        </g>
+        <g class="nc-pg" transform="translate(68,26)" style="animation-delay:.08s">
+          <circle r="5.5" cx="5" cy="4.5" fill="#10B981"/>
+          <text x="5" y="8.5" text-anchor="middle" font-size="8" fill="white" font-weight="700" font-family="Inter,sans-serif">+</text>
+        </g>
+        <!-- "✎" badges (changed rows) -->
+        <g class="nc-pb" transform="translate(68,40)">
+          <circle r="5.5" cx="5" cy="4.5" fill="#3B82F6"/>
+          <text x="5" y="9" text-anchor="middle" font-size="7" fill="white" font-family="Inter,sans-serif">✎</text>
+        </g>
+        <g class="nc-pb" transform="translate(68,54)" style="animation-delay:.08s">
+          <circle r="5.5" cx="5" cy="4.5" fill="#3B82F6"/>
+          <text x="5" y="9" text-anchor="middle" font-size="7" fill="white" font-family="Inter,sans-serif">✎</text>
+        </g>
+        <g class="nc-pb" transform="translate(68,68)" style="animation-delay:.16s">
+          <circle r="5.5" cx="5" cy="4.5" fill="#3B82F6"/>
+          <text x="5" y="9" text-anchor="middle" font-size="7" fill="white" font-family="Inter,sans-serif">✎</text>
+        </g>
+
+        <!-- Arrow -->
+        <g class="nc-arr">
+          <line x1="90" y1="44" x2="112" y2="44" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"/>
+          <polyline points="106,38 114,44 106,50" stroke="#3B82F6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Delivery box -->
+        <rect x="118" y="4" width="78" height="104" rx="6" fill="#F0F9FF" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="4.5,2.5"/>
+        <text x="157" y="117" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#9CA3AF">Delivery</text>
+
+        <!-- 2 green rows -->
+        <rect class="nc-dg" x="124" y="12" width="66" height="9" rx="2.5" fill="#10B981"/>
+        <rect class="nc-dg" x="124" y="26" width="66" height="9" rx="2.5" fill="#10B981" style="animation-delay:.08s"/>
+        <!-- 3 blue rows -->
+        <rect class="nc-db" x="124" y="40" width="66" height="9" rx="2.5" fill="#3B82F6"/>
+        <rect class="nc-db" x="124" y="54" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.08s"/>
+        <rect class="nc-db" x="124" y="68" width="66" height="9" rx="2.5" fill="#3B82F6" style="animation-delay:.16s"/>
+        <!-- 2 empty slots -->
+        <rect x="124" y="82" width="66" height="9" rx="2.5" fill="#E5E7EB" opacity="0.3"/>
+        <rect x="124" y="96" width="66" height="9" rx="2.5" fill="#E5E7EB" opacity="0.3"/>
+
+        <!-- Inline legend under delivery box -->
+        <rect x="118" y="110" width="6" height="5" rx="1.5" fill="#10B981"/>
+        <text x="127" y="115" font-family="Inter,sans-serif" font-size="7" fill="#9CA3AF">New</text>
+        <rect x="152" y="110" width="6" height="5" rx="1.5" fill="#3B82F6"/>
+        <text x="161" y="115" font-family="Inter,sans-serif" font-size="7" fill="#9CA3AF">Changed</text>
+      </svg>
+    </div>
+
+    <div class="body">
+      <div class="top">
+        <span class="title">New and changed</span>
+        <span class="badge b-mixed">~35k records</span>
+      </div>
+      <p class="tagline">New records + records where any field changed</p>
+      <p class="desc">
+        Combines brand-new records with any existing records where at least one field was updated since your last delivery. Ideal for keeping your database in sync.
+      </p>
+      <p class="example">Example: 10k new + 25k with updated fields = 35k delivered</p>
+      <div class="cov">
+        <div class="cov-track">
+          <!-- Split bar: green portion + blue portion -->
+          <div style="display:flex;height:100%;border-radius:99px;overflow:hidden;">
+            <div style="width:10%;background:#10B981"></div>
+            <div style="width:25%;background:#3B82F6"></div>
+          </div>
+        </div>
+        <span class="cov-label">~35% of dataset</span>
+      </div>
+    </div>
+  </label>
+
+</div>
+</body>
+</html>
